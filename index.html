@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ser vs Estar – Exact Form Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  />
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #2e4fff 0, #040712 55%, #000000 100%);
+      --card-bg: rgba(8, 10, 25, 0.92);
+      --accent: #5ef2c5;
+      --accent-soft: rgba(94, 242, 197, 0.16);
+      --error: #ff4b6a;
+      --text-main: #f5f7ff;
+      --text-muted: #9aa1c2;
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --btn-bg: rgba(18, 22, 50, 0.85);
+      --btn-hover: rgba(50, 60, 110, 1);
+      --btn-correct: #1fd47b;
+      --btn-wrong: #ff4b6a;
+      --glow: 0 0 25px rgba(94, 242, 197, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .trainer-shell {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+    }
+
+    .glow-orbit {
+      position: absolute;
+      inset: -30px;
+      background:
+        radial-gradient(circle at 10% 0, rgba(94, 242, 197, 0.2), transparent 55%),
+        radial-gradient(circle at 90% 100%, rgba(82, 163, 255, 0.19), transparent 60%);
+      filter: blur(6px);
+      opacity: 0.9;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .trainer-card {
+      position: relative;
+      z-index: 1;
+      background: linear-gradient(135deg, rgba(7, 10, 30, 0.96), rgba(12, 16, 45, 0.96));
+      border-radius: 24px;
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(255, 255, 255, 0.02);
+      padding: 22px 20px 20px;
+      overflow: hidden;
+      backdrop-filter: blur(26px);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .trainer-card.correct {
+      border-color: rgba(31, 212, 123, 0.85);
+      box-shadow: var(--glow);
+    }
+
+    .trainer-card.wrong {
+      border-color: rgba(255, 75, 106, 0.85);
+      box-shadow: 0 0 22px rgba(255, 75, 106, 0.55);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .title-block h1 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-block h1 i {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top left, rgba(94, 242, 197, 0.14), transparent 60%);
+    }
+
+    .pill i {
+      color: var(--accent);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      border-radius: 16px;
+      background: radial-gradient(circle at top left, var(--accent-soft), rgba(3, 6, 20, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-label i {
+      font-size: 0.8rem;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .progress-rail {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #5ef2c5, #8ef0ff, #f9cd70);
+      transition: width 0.2s ease-out;
+    }
+
+    .question-block {
+      border-radius: 18px;
+      background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.03), rgba(4, 6, 20, 0.9));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 14px 12px 13px;
+      margin-bottom: 14px;
+    }
+
+    .question-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .question-label span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(94, 242, 197, 0.7);
+    }
+
+    .question-text {
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .question-text span.blank {
+      display: inline-block;
+      min-width: 70px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+      text-align: center;
+      padding-bottom: 1px;
+      margin: 0 4px;
+    }
+
+    .hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .forms-wrapper {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+      gap: 8px;
+    }
+
+    .group-label {
+      grid-column: 1 / -1;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .group-title {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .group-hint {
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: radial-gradient(circle at top left, rgba(94, 242, 197, 0.16), transparent 60%);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .form-btn {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 7px 10px 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: var(--btn-bg);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .form-btn span.form {
+      font-size: 0.98rem;
+    }
+
+    .form-btn span.meta {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--text-muted);
+    }
+
+    .form-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      background: var(--btn-hover);
+    }
+
+    .form-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .form-btn.correct {
+      background: rgba(31, 212, 123, 0.08);
+      border-color: var(--btn-correct);
+      box-shadow: 0 0 16px rgba(31, 212, 123, 0.7);
+    }
+
+    .form-btn.wrong {
+      background: rgba(255, 75, 106, 0.08);
+      border-color: var(--btn-wrong);
+      box-shadow: 0 0 16px rgba(255, 75, 106, 0.7);
+    }
+
+    .form-btn.disabled {
+      opacity: 0.6;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .feedback-block {
+      min-height: 60px;
+      border-radius: 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--text-muted);
+      background: rgba(6, 8, 25, 0.96);
+      margin-top: 10px;
+    }
+
+    .feedback-block strong {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .feedback-block .answer {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .feedback-block .reason {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .next-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #5ef2c5, #8ef0ff);
+      color: #02030b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .next-btn i {
+      font-size: 0.9rem;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .next-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .tiny-hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .tiny-hint i {
+      margin-right: 5px;
+    }
+
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.96));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .overlay-card {
+      background: linear-gradient(135deg, #0b111f, #151b35);
+      border-radius: 24px;
+      padding: 22px 20px 18px;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overlay-title {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .overlay-title i {
+      color: #f9cd70;
+    }
+
+    .overlay-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .overlay-stats {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 16px;
+      font-size: 0.8rem;
+    }
+
+    .overlay-stat-label {
+      color: var(--text-muted);
+    }
+
+    .overlay-stat-value {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .overlay-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: linear-gradient(90deg, #5ef2c5, #8ef0ff);
+      color: #02030b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.75);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .overlay-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .overlay-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .confetti {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, rgba(94, 242, 197, 0.8) 0, transparent 55%),
+        radial-gradient(circle, rgba(249, 205, 112, 0.75) 0, transparent 55%),
+        radial-gradient(circle, rgba(142, 240, 255, 0.8) 0, transparent 55%);
+      background-size: 160px 160px;
+      animation: confettiMove 4s linear infinite;
+      opacity: 0.7;
+      mix-blend-mode: screen;
+    }
+
+    @keyframes confettiMove {
+      0% { background-position: 0 0, 80px 120px, 160px -80px; }
+      100% { background-position: 0 260px, 80px 380px, 160px 160px; }
+    }
+
+    @media (max-width: 520px) {
+      .trainer-card {
+        padding: 18px 14px 16px;
+      }
+      .title-block h1 {
+        font-size: 1.1rem;
+      }
+      .stats-row {
+        gap: 8px;
+      }
+      .question-text {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="trainer-shell">
+    <div class="glow-orbit"></div>
+
+    <div class="trainer-card" id="trainerCard">
+      <header>
+        <div class="title-block">
+          <h1>
+            <i class="fa-solid fa-bolt"></i>
+            Ser vs Estar
+          </h1>
+          <p class="subtitle">Choose the exact form. Get 50 in a row to win.</p>
+        </div>
+        <div class="pill>
+          <i class="fa-solid fa-graduation-cap"></i>
+          Exact form drill
+        </div>
+      </header>
+
+      <section class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">
+            <i class="fa-solid fa-fire"></i>
+            Streak
+          </div>
+          <div class="stat-value" id="streakValue">0</div>
+          <div class="progress-rail">
+            <div class="progress-fill" id="streakBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">
+            <i class="fa-solid fa-trophy"></i>
+            Best
+          </div>
+          <div class="stat-value" id="bestValue">0</div>
+          <div class="progress-rail">
+            <div class="progress-fill" id="bestBar"></div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">
+            <i class="fa-solid fa-flag-checkered"></i>
+            To win
+          </div>
+          <div class="stat-value" id="toWinValue">50</div>
+          <div class="progress-rail">
+            <div class="progress-fill" id="toWinBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="question-block">
+        <div class="question-label">
+          <span></span>
+          Fill the blank
+        </div>
+        <div class="question-text" id="questionText">
+          Cargando pregunta...
+        </div>
+        <p class="hint" id="hintText">
+          Tap the exact form of SER or ESTAR that fits the sentence.
+        </p>
+
+        <div class="forms-wrapper" id="formsWrapper">
+          <div class="group-label">
+            <span class="group-title">Ser</span>
+            <span class="group-hint">more permanent</span>
+          </div>
+
+          <button class="form-btn" data-form="soy" data-verb="ser">
+            <span class="form">soy</span>
+            <span class="meta">yo</span>
+          </button>
+          <button class="form-btn" data-form="eres" data-verb="ser">
+            <span class="form">eres</span>
+            <span class="meta">tú</span>
+          </button>
+          <button class="form-btn" data-form="es" data-verb="ser">
+            <span class="form">es</span>
+            <span class="meta">él / ella / usted</span>
+          </button>
+          <button class="form-btn" data-form="somos" data-verb="ser">
+            <span class="form">somos</span>
+            <span class="meta">nosotros</span>
+          </button>
+          <button class="form-btn" data-form="son" data-verb="ser">
+            <span class="form">son</span>
+            <span class="meta">ellos / ellas / ustedes</span>
+          </button>
+
+          <div class="group-label">
+            <span class="group-title">Estar</span>
+            <span class="group-hint">temporary / location</span>
+          </div>
+
+          <button class="form-btn" data-form="estoy" data-verb="estar">
+            <span class="form">estoy</span>
+            <span class="meta">yo</span>
+          </button>
+          <button class="form-btn" data-form="estás" data-verb="estar">
+            <span class="form">estás</span>
+            <span class="meta">tú</span>
+          </button>
+          <button class="form-btn" data-form="está" data-verb="estar">
+            <span class="form">está</span>
+            <span class="meta">él / ella / usted</span>
+          </button>
+          <button class="form-btn" data-form="estamos" data-verb="estar">
+            <span class="form">estamos</span>
+            <span class="meta">nosotros</span>
+          </button>
+          <button class="form-btn" data-form="están" data-verb="estar">
+            <span class="form">están</span>
+            <span class="meta">ellos / ellas / ustedes</span>
+          </button>
+        </div>
+
+        <div class="feedback-block">
+          <div id="feedbackMain"><strong>Tip:</strong> First decide SER vs ESTAR, then the subject.</div>
+          <div id="feedbackAnswer" class="answer hidden"></div>
+          <div id="feedbackReason" class="reason hidden"></div>
+        </div>
+
+        <div class="footer-row">
+          <div class="tiny-hint">
+            <i class="fa-solid fa-lightbulb"></i>
+            50 streak = win. One mistake resets.
+          </div>
+          <button class="next-btn hidden" id="nextBtn">
+            Next
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="overlay-backdrop hidden" id="winOverlay">
+    <div class="overlay-card">
+      <div class="confetti"></div>
+      <h2 class="overlay-title">
+        <i class="fa-solid fa-medal"></i>
+        50 in a row
+      </h2>
+      <p class="overlay-sub">
+        You just nailed 50 exact forms in a row. That is serious muscle memory.
+      </p>
+      <div class="overlay-stats">
+        <div>
+          <div class="overlay-stat-label">Current streak</div>
+          <div class="overlay-stat-value" id="overlayStreak">50</div>
+        </div>
+        <div>
+          <div class="overlay-stat-label">Best streak</div>
+          <div class="overlay-stat-value" id="overlayBest">50</div>
+        </div>
+      </div>
+      <button class="overlay-btn" id="playAgainBtn">
+        <i class="fa-solid fa-rotate-right"></i>
+        Keep training
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL_TO_WIN = 50;
+
+    const questions = [
+      { text: "Yo ____ en casa ahora.", correctForm: "estoy", correctVerb: "estar",
+        category: "location", reason: "Physical location in this moment uses estar." },
+      { text: "Ella ____ muy simpática.", correctForm: "es", correctVerb: "ser",
+        category: "personality", reason: "Personality / permanent traits use ser." },
+      { text: "Nosotros ____ cansados después del trabajo.", correctForm: "estamos", correctVerb: "estar",
+        category: "temp_state", reason: "Temporary physical state uses estar." },
+      { text: "Hoy ____ lunes.", correctForm: "es", correctVerb: "ser",
+        category: "time_date", reason: "Days and dates use ser." },
+      { text: "Ellos ____ de Colombia.", correctForm: "son", correctVerb: "ser",
+        category: "origin", reason: "Origin and nationality use ser." },
+      { text: "La oficina ____ en el centro.", correctForm: "está", correctVerb: "estar",
+        category: "location", reason: "Location of places uses estar." },
+      { text: "Tú ____ mi amigo.", correctForm: "eres", correctVerb: "ser",
+        category: "identity", reason: "Relationships and identity use ser." },
+      { text: "El café ____ frío.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "Temperature of food or drink right now uses estar." },
+      { text: "Nosotros ____ estudiantes de español.", correctForm: "somos", correctVerb: "ser",
+        category: "profession_role", reason: "Professions and roles use ser." },
+      { text: "Madrid ____ en España.", correctForm: "está", correctVerb: "estar",
+        category: "location", reason: "Geographical location uses estar." },
+      { text: "La reunión ____ a las tres.", correctForm: "es", correctVerb: "ser",
+        category: "time_date", reason: "Time of events uses ser." },
+      { text: "Yo ____ muy contento hoy.", correctForm: "estoy", correctVerb: "estar",
+        category: "emotion", reason: "Feelings in this moment use estar." },
+      { text: "Esta pizza ____ deliciosa.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "How something tastes right now often uses estar." },
+      { text: "Mi hermano ____ enfermo.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "Temporary health state uses estar." },
+      { text: "El coche ____ nuevo.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "Defining characteristic uses ser." },
+      { text: "La puerta ____ cerrada.", correctForm: "está", correctVerb: "estar",
+        category: "result_state", reason: "Result of an action (closed) uses estar." },
+      { text: "Los domingos ____ tranquilos en mi barrio.", correctForm: "son", correctVerb: "ser",
+        category: "general_characteristic", reason: "How things normally are uses ser." },
+      { text: "Tus llaves ____ en la mesa.", correctForm: "están", correctVerb: "estar",
+        category: "location", reason: "Location of objects uses estar." },
+      { text: "Mi jefe ____ muy organizado.", correctForm: "es", correctVerb: "ser",
+        category: "personality", reason: "Stable personality trait uses ser." },
+      { text: "Ahora ____ las diez y media.", correctForm: "son", correctVerb: "ser",
+        category: "time_date", reason: "Clock time uses ser." },
+      { text: "Nosotros ____ listos para salir.", correctForm: "estamos", correctVerb: "estar",
+        category: "temp_state", reason: "Ready in this moment is a temporary state with estar." },
+      { text: "El agua ____ muy fría hoy.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "How something is today uses estar." },
+      { text: "El concierto ____ en el centro de la ciudad.", correctForm: "es", correctVerb: "ser",
+        category: "event_location", reason: "Where an event takes place uses ser." },
+      { text: "Mis amigos ____ en el bar de la esquina.", correctForm: "están", correctVerb: "estar",
+        category: "location", reason: "Where people are right now uses estar." },
+      { text: "Este ejercicio ____ fácil para ti.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "General characteristic / opinion uses ser." },
+      { text: "La sala ____ llena de gente.", correctForm: "está", correctVerb: "estar",
+        category: "result_state", reason: "State of being full in this moment uses estar." },
+      { text: "Yo ____ de Inglaterra.", correctForm: "soy", correctVerb: "ser",
+        category: "origin", reason: "Where you are from uses ser." },
+      { text: "Mis padres ____ profesores.", correctForm: "son", correctVerb: "ser",
+        category: "profession_role", reason: "Professions use ser." },
+      { text: "Tu móvil ____ en la cocina.", correctForm: "está", correctVerb: "estar",
+        category: "location", reason: "Location of an object uses estar." },
+      { text: "Nosotros ____ en la oficina toda la mañana.", correctForm: "estamos", correctVerb: "estar",
+        category: "location", reason: "Being somewhere for a period of time uses estar." },
+      { text: "Ellas ____ muy contentas con el resultado.", correctForm: "están", correctVerb: "estar",
+        category: "emotion", reason: "Emotion / reaction uses estar." },
+      { text: "Esta ciudad ____ muy cara.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "General characteristic of the city uses ser." },
+      { text: "La mesa ____ hecha de madera.", correctForm: "es", correctVerb: "ser",
+        category: "material", reason: "Material (what something is made of) uses ser." },
+      { text: "El supermercado ____ vacío hoy.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "How it is today (state) uses estar." },
+      { text: "Ellos ____ muy ocupados esta semana.", correctForm: "están", correctVerb: "estar",
+        category: "temp_state", reason: "Temporary situation this week uses estar." },
+      { text: "Mi equipo favorito ____ Manchester United.", correctForm: "es", correctVerb: "ser",
+        category: "identity", reason: "Saying what something is (identity) uses ser." },
+      { text: "El partido ____ a las nueve.", correctForm: "es", correctVerb: "ser",
+        category: "time_date", reason: "Time of a match or event uses ser." },
+      { text: "El estadio ____ lleno esta noche.", correctForm: "está", correctVerb: "estar",
+        category: "result_state", reason: "Being full at this moment is a state with estar." },
+      { text: "Nosotros ____ en el estadio ahora.", correctForm: "estamos", correctVerb: "estar",
+        category: "location", reason: "Where you are right now uses estar." },
+      { text: "Las islas Canarias ____ en el Atlántico.", correctForm: "están", correctVerb: "estar",
+        category: "location", reason: "Geographical location uses estar." },
+      { text: "Tenerife ____ muy bonita.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "General characteristic of a place uses ser." },
+      { text: "Mi trabajo ____ muy interesante.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "How a job normally is uses ser." },
+      { text: "Los estudiantes ____ muy nerviosos hoy.", correctForm: "están", correctVerb: "estar",
+        category: "emotion", reason: "Temporary feelings today use estar." },
+      { text: "Este ordenador ____ muy rápido.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "Characteristic of an object uses ser." },
+      { text: "La habitación ____ desordenada hoy.", correctForm: "está", correctVerb: "estar",
+        category: "temp_state", reason: "How it is today (messy) uses estar." },
+      { text: "La fiesta ____ en mi casa.", correctForm: "es", correctVerb: "ser",
+        category: "event_location", reason: "Location of a party (event) uses ser." },
+      { text: "Nosotros ____ en España de vacaciones.", correctForm: "estamos", correctVerb: "estar",
+        category: "location", reason: "Being somewhere on holiday uses estar." },
+      { text: "La camiseta ____ de algodón.", correctForm: "es", correctVerb: "ser",
+        category: "material", reason: "What something is made of uses ser." },
+      { text: "Tus amigos ____ muy graciosos.", correctForm: "son", correctVerb: "ser",
+        category: "personality", reason: "Personality or character uses ser." },
+      { text: "El gimnasio ____ cerca de mi casa.", correctForm: "está", correctVerb: "estar",
+        category: "location", reason: "Physical location uses estar." },
+      { text: "El clima aquí ____ muy húmedo.", correctForm: "es", correctVerb: "ser",
+        category: "general_characteristic", reason: "Typical climate of a place uses ser." }
+    ];
+
+    const ruleInfo = {
+      location: {
+        label: "location",
+        verb: "estar",
+        summary: "Use ESTAR to say where people, objects and places are.",
+        examples: [
+          "La oficina está en el centro.",
+          "Mis amigos están en el bar.",
+          "Tus llaves están en la mesa."
+        ]
+      },
+      origin: {
+        label: "origin / nationality",
+        verb: "ser",
+        summary: "Use SER to say where someone is from or their nationality.",
+        examples: [
+          "Yo soy de Inglaterra.",
+          "Ellos son de Colombia.",
+          "Mi amiga es española."
+        ]
+      },
+      personality: {
+        label: "personality / character",
+        verb: "ser",
+        summary: "Use SER for more permanent personality traits or character.",
+        examples: [
+          "Ella es simpática.",
+          "Tus amigos son muy graciosos.",
+          "Mi jefe es organizado."
+        ]
+      },
+      temp_state: {
+        label: "temporary state",
+        verb: "estar",
+        summary: "Use ESTAR for conditions that can change: tired, messy, hot, cold, sick, etc.",
+        examples: [
+          "Estoy cansado hoy.",
+          "El café está frío.",
+          "La habitación está desordenada."
+        ]
+      },
+      emotion: {
+        label: "feelings / emotions",
+        verb: "estar",
+        summary: "Use ESTAR for how you feel in this moment.",
+        examples: [
+          "Estoy contento hoy.",
+          "Ellas están nerviosas.",
+          "Estamos preocupados."
+        ]
+      },
+      time_date: {
+        label: "time / day / date",
+        verb: "ser",
+        summary: "Use SER for clock time, days and dates, and times of events.",
+        examples: [
+          "Hoy es lunes.",
+          "Son las diez y media.",
+          "El partido es a las nueve."
+        ]
+      },
+      profession_role: {
+        label: "jobs / roles",
+        verb: "ser",
+        summary: "Use SER for jobs, roles and what someone is in general.",
+        examples: [
+          "Mis padres son profesores.",
+          "Somos estudiantes.",
+          "Ella es médica."
+        ]
+      },
+      event_location: {
+        label: "where events are",
+        verb: "ser",
+        summary: "Use SER to say where an event takes place.",
+        examples: [
+          "La reunión es en la oficina.",
+          "La fiesta es en mi casa.",
+          "El concierto es en el centro."
+        ]
+      },
+      general_characteristic: {
+        label: "general characteristic",
+        verb: "ser",
+        summary: "Use SER for how something or somewhere normally is.",
+        examples: [
+          "Esta ciudad es cara.",
+          "Tenerife es muy bonita.",
+          "Mi trabajo es interesante."
+        ]
+      },
+      result_state: {
+        label: "result of an action",
+        verb: "estar",
+        summary: "Use ESTAR for the result of an action: open, closed, full, empty, etc.",
+        examples: [
+          "La puerta está cerrada.",
+          "El estadio está lleno.",
+          "La sala está vacía."
+        ]
+      },
+      material: {
+        label: "material / made of",
+        verb: "ser",
+        summary: "Use SER to say what something is made of.",
+        examples: [
+          "La mesa es de madera.",
+          "La camiseta es de algodón.",
+          "La botella es de plástico."
+        ]
+      },
+      identity: {
+        label: "identity",
+        verb: "ser",
+        summary: "Use SER to identify or name something.",
+        examples: [
+          "Mi equipo favorito es Manchester United.",
+          "Este lugar es mi casa.",
+          "Ella es mi amiga."
+        ]
+      }
+    };
+
+    let streak = 0;
+    let best = 0;
+    let currentQuestion = null;
+    let lastQuestion = null;
+    let hasAnswered = false;
+
+    let drillCategory = null;
+    let drillStepsLeft = 0;
+    let drillTotalSteps = 0;
+
+    const trainerCard = document.getElementById("trainerCard");
+    const streakValue = document.getElementById("streakValue");
+    const bestValue = document.getElementById("bestValue");
+    const toWinValue = document.getElementById("toWinValue");
+    const streakBar = document.getElementById("streakBar");
+    const bestBar = document.getElementById("bestBar");
+    const toWinBar = document.getElementById("toWinBar");
+
+    const questionTextEl = document.getElementById("questionText");
+    const hintEl = document.getElementById("hintText");
+    const formButtons = Array.from(document.querySelectorAll(".form-btn"));
+
+    const feedbackMain = document.getElementById("feedbackMain");
+    const feedbackAnswer = document.getElementById("feedbackAnswer");
+    const feedbackReason = document.getElementById("feedbackReason");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const winOverlay = document.getElementById("winOverlay");
+    const overlayStreak = document.getElementById("overlayStreak");
+    const overlayBest = document.getElementById("overlayBest");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function loadBestStreak() {
+      const saved = localStorage.getItem("serEstarBestStreak");
+      if (!saved) return 0;
+      const n = parseInt(saved, 10);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function saveBestStreak(value) {
+      localStorage.setItem("serEstarBestStreak", String(value));
+    }
+
+    function updateStats() {
+      streakValue.textContent = streak;
+      bestValue.textContent = best;
+      const toWin = Math.max(TOTAL_TO_WIN - streak, 0);
+      toWinValue.textContent = toWin;
+
+      const streakPct = Math.min((streak / TOTAL_TO_WIN) * 100, 100);
+      streakBar.style.width = streakPct + "%";
+
+      const bestPct = Math.min((best / TOTAL_TO_WIN) * 100, 100);
+      bestBar.style.width = bestPct + "%";
+
+      const winPct = 100 - Math.min((toWin / TOTAL_TO_WIN) * 100, 100);
+      toWinBar.style.width = winPct + "%";
+    }
+
+    function formatQuestionText(text) {
+      const blankHtml = '<span class="blank">____</span>';
+      if (text.includes("____")) {
+        return text.replace("____", blankHtml);
+      }
+      return text + " " + blankHtml;
+    }
+
+    function getCategoryLabel(cat) {
+      const info = ruleInfo[cat];
+      if (info) return info.label;
+      return "this pattern";
+    }
+
+    function getCategoryVerb(cat) {
+      const info = ruleInfo[cat];
+      if (info) return info.verb.toUpperCase();
+      return "";
+    }
+
+    function getRandomQuestion() {
+      let pool = questions;
+      if (drillStepsLeft > 0 && drillCategory) {
+        const filtered = questions.filter(q => q.category === drillCategory);
+        if (filtered.length > 0) pool = filtered;
+      }
+
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (lastQuestion && pool.length > 1) {
+        let safety = 0;
+        while (candidate.text === lastQuestion.text && safety < 10) {
+          candidate = pool[Math.floor(Math.random() * pool.length)];
+          safety += 1;
+        }
+      }
+      return candidate;
+    }
+
+    function resetButtonsVisual() {
+      formButtons.forEach(btn => {
+        btn.classList.remove("correct", "wrong", "disabled");
+      });
+      trainerCard.classList.remove("correct", "wrong");
+    }
+
+    function setQuestion() {
+      hasAnswered = false;
+
+      const inDrillNow = drillStepsLeft > 0 && drillCategory;
+      currentQuestion = getRandomQuestion();
+      lastQuestion = currentQuestion;
+
+      resetButtonsVisual();
+      feedbackMain.innerHTML = "<strong>Tip:</strong> First decide SER vs ESTAR, then the subject.";
+      feedbackAnswer.classList.add("hidden");
+      feedbackReason.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      questionTextEl.innerHTML = formatQuestionText(currentQuestion.text);
+
+      let hintText = "Tap the exact form of SER or ESTAR that fits the sentence.";
+
+      if (inDrillNow) {
+        const stepIndex = drillTotalSteps - drillStepsLeft + 1;
+        const catLabel = getCategoryLabel(drillCategory);
+        const catVerb = getCategoryVerb(drillCategory);
+        hintText = `Mini drill ${stepIndex}/${drillTotalSteps}: focus on ${catLabel} (${catVerb}).`;
+        drillStepsLeft -= 1;
+      } else if (!inDrillNow && drillCategory && drillStepsLeft === 0 && drillTotalSteps > 0) {
+        drillCategory = null;
+        drillTotalSteps = 0;
+      }
+
+      hintEl.textContent = hintText;
+    }
+
+    function getVerbLabel(form) {
+      const serForms = ["soy", "eres", "es", "somos", "son"];
+      return serForms.includes(form) ? "SER" : "ESTAR";
+    }
+
+    function buildExplanation(q) {
+      const info = ruleInfo[q.category];
+      if (!info) {
+        return q.reason;
+      }
+
+      const examplesHtml = info.examples
+        .map(e => "• " + e)
+        .join("<br>");
+
+      return `
+        Rule focus: <strong>${info.label}</strong> → usually <strong>${info.verb.toUpperCase()}</strong>.<br>
+        ${info.summary}<br><br>
+        Examples:<br>${examplesHtml}<br><br>
+        In this sentence: ${q.reason}
+      `;
+    }
+
+    function handleChoice(formChosen) {
+      if (hasAnswered || !currentQuestion) return;
+      hasAnswered = true;
+
+      const isCorrect = formChosen === currentQuestion.correctForm;
+      formButtons.forEach(btn => btn.classList.add("disabled"));
+
+      const correctForm = currentQuestion.correctForm;
+
+      formButtons.forEach(btn => {
+        const f = btn.getAttribute("data-form");
+        if (f === correctForm) {
+          btn.classList.add("correct");
+        }
+      });
+
+      const clickedBtn = formButtons.find(btn => btn.getAttribute("data-form") === formChosen);
+      if (clickedBtn && !isCorrect) {
+        clickedBtn.classList.remove("correct");
+        clickedBtn.classList.add("wrong");
+      }
+
+      if (isCorrect) {
+        trainerCard.classList.add("correct");
+        streak += 1;
+        if (streak > best) {
+          best = streak;
+          saveBestStreak(best);
+        }
+        feedbackMain.innerHTML = "<strong>Correct.</strong>";
+      } else {
+        trainerCard.classList.add("wrong");
+        feedbackMain.innerHTML = "<strong>Not quite.</strong> Streak reset. Mini drill coming up.";
+        streak = 0;
+
+        drillCategory = currentQuestion.category;
+        drillStepsLeft = 3;
+        drillTotalSteps = 3;
+      }
+
+      const verbLabel = getVerbLabel(correctForm);
+      const solvedSentence = currentQuestion.text.replace("____", correctForm);
+
+      feedbackAnswer.classList.remove("hidden");
+      feedbackReason.classList.remove("hidden");
+      feedbackAnswer.textContent = `Correct form: ${verbLabel} → "${correctForm}". Full answer: "${solvedSentence}"`;
+      feedbackReason.innerHTML = buildExplanation(currentQuestion);
+
+      updateStats();
+      nextBtn.classList.remove("hidden");
+
+      if (streak >= TOTAL_TO_WIN && isCorrect) {
+        setTimeout(showWinOverlay, 350);
+      }
+    }
+
+    function showWinOverlay() {
+      overlayStreak.textContent = streak;
+      overlayBest.textContent = best;
+      winOverlay.classList.remove("hidden");
+    }
+
+    function resetGameContinue() {
+      winOverlay.classList.add("hidden");
+      streak = 0;
+      updateStats();
+      setQuestion();
+    }
+
+    formButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const form = btn.getAttribute("data-form");
+        handleChoice(form);
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      setQuestion();
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      resetGameContinue();
+    });
+
+    function init() {
+      best = loadBestStreak();
+      streak = 0;
+      updateStats();
+      setQuestion();
+    }
+
+    init();
+  </script>
+</body>
+</html>
